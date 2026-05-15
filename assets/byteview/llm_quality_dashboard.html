@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>LLM 内容质量评估器</title>
+<style>
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei',sans-serif;background:#f6f8fb;color:#172033}
+header{padding:36px 48px;background:#ffffff;border-bottom:1px solid #dde5f0}
+h1{margin:0 0 10px;font-size:30px;letter-spacing:0}
+main{padding:28px 48px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:24px}
+.card{background:#fff;border:1px solid #dde5f0;border-radius:8px;padding:18px}
+.card b{display:block;font-size:24px;margin-top:8px}
+.section{background:#fff;border:1px solid #dde5f0;border-radius:8px;padding:22px;margin-bottom:20px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border-bottom:1px solid #edf1f7;padding:10px;text-align:left;vertical-align:top}
+th{color:#526071;background:#f8fafc}
+.note{color:#637083;line-height:1.7}
+.badge{display:inline-block;padding:4px 8px;border-radius:6px;background:#edf4ff;color:#174ea6;margin:3px}
+</style>
+</head>
+<body>
+<header>
+<h1>LLM 内容质量评估器</h1>
+<div class="note">把标题/评论转成结构化内容信号，再用点赞转发行为做离线验证。</div>
+</header>
+<main>
+<div class="grid">
+<div class="card">行为日志<b>125,539</b></div>
+<div class="card">内容样本<b>100</b></div>
+<div class="card">高置信样本<b>100</b></div>
+<div class="card">Spearman<b>0.810</b></div>
+</div>
+<div class="section"><h2>评估标签分布</h2><span class="badge">middle_or_unclear: 39</span><span class="badge">hit_low_quality: 31</span><span class="badge">hit_high_potential: 30</span></div>
+<div class="section"><h2>案例表</h2><table><thead><tr><th>类型</th><th>类目</th><th>标题</th><th>潜力</th><th>风险</th><th>实际分</th><th>优化建议</th></tr></thead><tbody><tr><td>hit_high_potential</td><td>daily life</td><td>周末生活记录：3 个细节让日常生活内容更容易被转发</td><td>5</td><td>1</td><td>1.000</td><td>把标题中的泛化表达替换为具体场景、对象和可获得收益。</td></tr><tr><td>hit_high_potential</td><td>cosmetics</td><td>新手底妆避坑：3 个细节让美妆内容更容易被转发</td><td>5</td><td>1</td><td>1.000</td><td>把标题中的泛化表达替换为具体场景、对象和可获得收益。</td></tr><tr><td>hit_low_quality</td><td>amusement</td><td>让人会心一笑的小剧场，你一定没想到的结果</td><td>2</td><td>4</td><td>0.000</td><td>把标题中的泛化表达替换为具体场景、对象和可获得收益。</td></tr><tr><td>hit_low_quality</td><td>amusement</td><td>下班后的轻松瞬间，你一定没想到的结果</td><td>2</td><td>4</td><td>0.000</td><td>把标题中的泛化表达替换为具体场景、对象和可获得收益。</td></tr><tr><td>boundary_case_no_clear_misjudge</td><td>cosmetics</td><td>新手底妆避坑｜真实体验和一个小建议</td><td>5</td><td>1</td><td>0.333</td><td>把标题中的泛化表达替换为具体场景、对象和可获得收益。</td></tr><tr><td>boundary_case_no_clear_misjudge</td><td>daily life</td><td>普通人的一天｜真实体验和一个小建议</td><td>5</td><td>1</td><td>0.333</td><td>把标题中的泛化表达替换为具体场景、对象和可获得收益。</td></tr></tbody></table></div>
+<div class="section note"><h2>边界说明</h2>LLM 擅长识别信息密度、情绪和标题党风险；不擅长判断推荐流量、账号粉丝量、发布时间和热点外部性。离线相关性不能替代 A/B 实验。</div>
+</main>
+</body>
+</html>

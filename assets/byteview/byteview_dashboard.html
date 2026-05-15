@@ -1,0 +1,114 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ByteView UGC Dashboard</title>
+  <style>
+    :root {
+      --blue:#2f6df6; --blue-dark:#174ea6; --green:#0e9f6e; --red:#d64550;
+      --amber:#c47f00; --ink:#172033; --muted:#637083; --line:#dbe3f0;
+      --wash:#f5f7fb; --panel:#fff; --shadow:0 18px 45px rgba(23,32,51,.08);
+    }
+    *{box-sizing:border-box} body{margin:0;background:var(--wash);color:var(--ink);font-family:Inter,"Segoe UI","Microsoft YaHei",Arial,sans-serif;letter-spacing:0}
+    .shell{min-height:100vh;display:grid;grid-template-columns:196px 1fr}
+    .sidebar{background:#fff;border-right:1px solid var(--line);padding:22px 18px;position:sticky;top:0;height:100vh}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:850;color:var(--blue-dark);margin-bottom:26px}
+    .bolt{width:28px;height:28px;display:grid;place-items:center;border-radius:7px;background:#eaf1ff;color:var(--blue)}
+    .nav a{display:block;padding:11px 12px;margin:5px 0;border-radius:8px;color:var(--muted);text-decoration:none;font-size:13px;font-weight:700}
+    .nav a.active{background:#eef4ff;color:var(--blue-dark)} .side-meta{position:absolute;left:18px;right:18px;bottom:24px;color:var(--muted);font-size:12px;line-height:1.7}
+    main{padding:24px 28px 36px}.topbar{display:flex;justify-content:space-between;gap:18px;margin-bottom:18px}
+    h1{margin:0;font-size:21px}.subtitle{margin-top:5px;color:var(--muted);font-size:13px}
+    .filters{display:flex;gap:10px;flex-wrap:wrap}.filter{border:1px solid var(--line);background:#fff;border-radius:8px;padding:9px 11px;min-width:150px;font-size:12px;color:var(--muted)}.filter b{display:block;color:var(--ink);font-size:13px;margin-top:2px}
+    .kpi-grid{display:grid;grid-template-columns:repeat(5,minmax(160px,1fr));gap:14px;margin-bottom:16px}
+    .kpi,.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow)}
+    .kpi{padding:15px;min-height:126px}.kpi-label{color:var(--muted);font-size:12px;font-weight:750}.kpi-value{font-size:27px;font-weight:850;margin:8px 0 4px}.kpi-sub{color:var(--muted);font-size:12px;line-height:1.5}.delta{color:var(--blue-dark);font-size:12px;font-weight:800;margin-top:8px}
+    .grid-2{display:grid;grid-template-columns:minmax(520px,1.25fr) minmax(340px,.75fr);gap:16px;margin-bottom:16px}.grid-3{display:grid;grid-template-columns:repeat(3,minmax(260px,1fr));gap:16px;margin-bottom:16px}
+    .panel{padding:16px;overflow:hidden}.panel-title{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px}.panel-title h2{margin:0;font-size:15px}.tag{color:var(--muted);background:#f0f3f8;border-radius:7px;padding:5px 8px;font-size:12px;font-weight:750}
+    .chart-svg,.bar-svg{width:100%;height:auto;display:block}.axis-label,.bar-label,.bar-value{fill:#637083;font-size:12px;font-family:Inter,"Segoe UI","Microsoft YaHei",Arial,sans-serif}.bar-label{fill:#172033;font-weight:750}.bar-value{font-weight:800}
+    .chart-legend{display:flex;gap:14px;justify-content:flex-end;color:var(--muted);font-size:12px;margin-bottom:4px}.chart-legend span{display:inline-flex;align-items:center;gap:6px}.chart-legend i{width:9px;height:9px;border-radius:999px;display:inline-block}
+    .insights{display:grid;gap:10px}.insight{display:grid;grid-template-columns:26px 1fr;gap:9px;color:#2c384d;font-size:13px;line-height:1.65}.num{width:26px;height:26px;display:grid;place-items:center;color:var(--blue-dark);background:#eaf1ff;border-radius:7px;font-weight:850}
+    table{width:100%;border-collapse:collapse;font-size:12px}th{color:var(--muted);text-align:left;border-bottom:1px solid var(--line);padding:10px 8px;white-space:nowrap}td{border-bottom:1px solid #edf1f7;padding:9px 8px;white-space:nowrap}tbody tr:hover{background:#f8fbff}.pos{color:var(--green);font-weight:800}.neg{color:var(--red);font-weight:800}
+    .pipeline{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.step{border:1px solid #dfe8f6;border-radius:8px;padding:12px;background:#fbfdff}.step b{display:block;margin-bottom:6px}.step span{color:var(--muted);font-size:12px;line-height:1.55}
+    .callout{display:flex;align-items:center;justify-content:center;gap:10px;background:#edf4ff;border:1px solid #d5e5ff;color:var(--blue-dark);padding:12px 14px;border-radius:8px;font-weight:850;margin-top:16px}
+    @media(max-width:1100px){.shell{grid-template-columns:1fr}.sidebar{position:relative;height:auto}.side-meta{position:static;margin-top:18px}.kpi-grid{grid-template-columns:repeat(2,minmax(180px,1fr))}.grid-2,.grid-3{grid-template-columns:1fr}main{padding:18px}.pipeline{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><span class="bolt">↯</span><span>ByteView</span></div>
+    <nav class="nav">
+      <a class="active" href="#overview">总览 Overview</a>
+      <a href="#pipeline">SQL 建模链路</a>
+      <a href="#diagnosis">异动诊断</a>
+      <a href="#experiment">实验评估</a>
+    </nav>
+    <div class="side-meta"><b>Data Source</b><br>dy_action.csv<br><br><b>Engine</b><br>DuckDB SQL + Python<br><br><b>Boundary</b><br>实验结果为模拟</div>
+  </aside>
+  <main>
+    <section class="topbar" id="overview">
+      <div><h1>BYTEVIEW CONTENT ECOSYSTEM DASHBOARD</h1><div class="subtitle">抖音 UGC 内容互动诊断与投稿激励实验设计</div></div>
+      <div class="filters">
+        <div class="filter">日期范围 <b>2022-07-24 - 2022-07-31</b></div>
+        <div class="filter">SQL 引擎 <b>DuckDB OLAP</b></div>
+        <div class="filter">分析阶段 <b>Baseline + Simulated EXP</b></div>
+      </div>
+    </section>
+    <section class="kpi-grid">
+      <article class="kpi"><div class="kpi-label">用户数</div><div class="kpi-value">1,000</div><div class="kpi-sub">8 天 DAU 稳定覆盖</div><div class="delta">raw -> clean 校验通过</div></article>
+      <article class="kpi"><div class="kpi-label">行为记录</div><div class="kpi-value">125,539</div><div class="kpi-sub">116,723 videos / 16 categories</div><div class="delta">mart 指标由 SQL 产出</div></article>
+      <article class="kpi"><div class="kpi-label">点赞率</div><div class="kpi-value">50.09%</div><div class="kpi-sub">Top: musics</div><div class="delta">+1.44pp vs overall</div></article>
+      <article class="kpi"><div class="kpi-label">转发率</div><div class="kpi-value">24.87%</div><div class="kpi-sub">转发全部发生在点赞后</div><div class="delta">relay_without_like=0</div></article>
+      <article class="kpi"><div class="kpi-label">点赞后转发率</div><div class="kpi-value">49.65%</div><div class="kpi-sub">点赞触发 -> 深度传播漏斗</div><div class="delta">策略实验主观察指标</div></article>
+    </section>
+    <section class="grid-2">
+      <article class="panel"><div class="panel-title"><h2>平台核心趋势</h2><span class="tag">mart_daily_metrics</span></div>
+    <div class="chart-legend"><span><i style="background:#2f6df6"></i>Like Rate</span><span><i style="background:#c47f00"></i>Relay Rate</span></div>
+    <svg viewBox="0 0 720 250" class="chart-svg" role="img">
+      <line x1="50" y1="20.0" x2="698" y2="20.0" stroke="#e7edf6"/><line x1="50" y1="67.5" x2="698" y2="67.5" stroke="#e7edf6"/><line x1="50" y1="115.0" x2="698" y2="115.0" stroke="#e7edf6"/><line x1="50" y1="162.5" x2="698" y2="162.5" stroke="#e7edf6"/><line x1="50" y1="210.0" x2="698" y2="210.0" stroke="#e7edf6"/>
+      <text x="8" y="24.0" class="axis-label">0.546</text><text x="8" y="71.5" class="axis-label">0.461</text><text x="8" y="119.0" class="axis-label">0.375</text><text x="8" y="166.5" class="axis-label">0.290</text><text x="8" y="214.0" class="axis-label">0.205</text>
+      <text x="50.0" y="236" class="axis-label" text-anchor="middle">07-24</text><text x="142.6" y="236" class="axis-label" text-anchor="middle">07-25</text><text x="235.1" y="236" class="axis-label" text-anchor="middle">07-26</text><text x="327.7" y="236" class="axis-label" text-anchor="middle">07-27</text><text x="420.3" y="236" class="axis-label" text-anchor="middle">07-28</text><text x="512.9" y="236" class="axis-label" text-anchor="middle">07-29</text><text x="605.4" y="236" class="axis-label" text-anchor="middle">07-30</text><text x="698.0" y="236" class="axis-label" text-anchor="middle">07-31</text>
+      <polyline points="50.0,48.0 142.6,43.0 235.1,43.8 327.7,45.0 420.3,43.2 512.9,48.4 605.4,44.8 698.0,45.9" fill="none" stroke="#2f6df6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><polyline points="50.0,185.0 142.6,184.8 235.1,185.1 327.7,182.7 420.3,186.3 512.9,187.0 605.4,186.4 698.0,186.7" fill="none" stroke="#c47f00" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    </article>
+      <article class="panel"><div class="panel-title"><h2>诊断摘要</h2><span class="tag">Key Insights</span></div><div class="insights"><div class="insight"><div class="num">1</div><div>8 天样本共 125,539 条行为、1,000 名用户，日 DAU 稳定为 1,000，适合做基线诊断。</div></div><div class="insight"><div class="num">2</div><div>转发全部发生在点赞之后，点赞后转发率为 49.65%，可拆成点赞触发和深度传播两个策略环节。</div></div><div class="insight"><div class="num">3</div><div>musics 的点赞率最高，为 51.53%，高于整体 +1.44pp。</div></div><div class="insight"><div class="num">4</div><div>类目差异的卡方检验 p=0.283，时段差异 p=0.549，当前更适合形成策略假设并进入 A/B 验证。</div></div><div class="insight"><div class="num">5</div><div>基线最低点赞日期为 2022-07-29 00:00:00，点赞率 49.53%，可按类目、小时和用户分层继续拆解。</div></div></div></article>
+    </section>
+    <section class="panel" id="pipeline">
+      <div class="panel-title"><h2>SQL 建模链路</h2><span class="tag">raw -> clean -> dim -> mart</span></div>
+      <div class="pipeline">
+        <div class="step"><b>raw_dy_action</b><span>保留原始用户、视频、类目、点赞、转发、时间字段。</span></div>
+        <div class="step"><b>clean_dy_action</b><span>补 event_date、event_hour、is_like、is_relay、is_engaged。</span></div>
+        <div class="step"><b>dim_user / dim_video</b><span>派生活跃分层、偏好类目、视频互动表现。</span></div>
+        <div class="step"><b>mart + exp</b><span>沉淀看板指标，并用模拟实验表练习评估 SQL。</span></div>
+      </div>
+    </section>
+    <section class="grid-3" id="diagnosis">
+      <article class="panel"><div class="panel-title"><h2>类目点赞率 Top10</h2><span class="tag">mart_category_metrics</span></div><svg viewBox="0 0 720 320" class="bar-svg" role="img"><text x="0" y="41" class="bar-label">musics</text><rect x="160" y="26" width="464" height="18" rx="4" fill="#ecf2ff"/><rect x="160" y="26" width="464.0" height="18" rx="4" fill="#2f6df6"/><text x="636" y="40" class="bar-value">51.53%</text><text x="0" y="69" class="bar-label">health</text><rect x="160" y="54" width="464" height="18" rx="4" fill="#ecf2ff"/><rect x="160" y="54" width="458.0" height="18" rx="4" fill="#2f6df6"/><text x="636" y="68" class="bar-value">50.86%</text><text x="0" y="97" class="bar-label">daily life</text><rect x="160" y="82" width="464" height="18" rx="4" fill="#ecf2ff"/><rect x="160" y="82" width="456.6" height="18" rx="4" fill="#2f6df6"/><text x="636" y="96" class="bar-value">50.70%</text><text x="0" y="125" class="bar-label">movies</text><rect x="160" y="110" width="464" height="18" rx="4" fill="#ecf2ff"/><rect x="160" y="110" width="454.5" height="18" rx="4" fill="#2f6df6"/><text x="636" y="124" class="bar-value">50.47%</text><text x="0" y="153" class="bar-label">finance</text><rect x="160" y="138" width="464" height="18" rx="4" fill="#ecf2ff"/><rect x="160" y="138" width="453.0" height="18" rx="4" fill="#2f6df6"/><text x="636" y="152" class="bar-value">50.31%</text><text x="0" y="181" class="bar-label">sports</text><rect x="160" y="166" width="464" height="18" rx="4" fill="#ecf2ff"/><rect x="160" y="166" width="451.9" height="18" rx="4" fill="#8aa4d6"/><text x="636" y="180" class="bar-value">50.19%</text><text x="0" y="209" class="bar-label">technology</text><rect x="160" y="194" width="464" height="18" rx="4" fill="#ecf2ff"/><rect x="160" y="194" width="451.6" height="18" rx="4" fill="#8aa4d6"/><text x="636" y="208" class="bar-value">50.15%</text><text x="0" y="237" class="bar-label">amusement</text><rect x="160" y="222" width="464" height="18" rx="4" fill="#ecf2ff"/><rect x="160" y="222" width="451.6" height="18" rx="4" fill="#8aa4d6"/><text x="636" y="236" class="bar-value">50.15%</text><text x="0" y="265" class="bar-label">pets</text><rect x="160" y="250" width="464" height="18" rx="4" fill="#ecf2ff"/><rect x="160" y="250" width="450.2" height="18" rx="4" fill="#8aa4d6"/><text x="636" y="264" class="bar-value">50.00%</text><text x="0" y="293" class="bar-label">games</text><rect x="160" y="278" width="464" height="18" rx="4" fill="#ecf2ff"/><rect x="160" y="278" width="448.7" height="18" rx="4" fill="#8aa4d6"/><text x="636" y="292" class="bar-value">49.83%</text></svg></article>
+      <article class="panel"><div class="panel-title"><h2>小时粒度互动趋势</h2><span class="tag">mart_hour_metrics</span></div>
+    <div class="chart-legend"><span><i style="background:#2f6df6"></i>Like Rate</span><span><i style="background:#c47f00"></i>Relay Rate</span></div>
+    <svg viewBox="0 0 720 250" class="chart-svg" role="img">
+      <line x1="50" y1="20.0" x2="698" y2="20.0" stroke="#e7edf6"/><line x1="50" y1="67.5" x2="698" y2="67.5" stroke="#e7edf6"/><line x1="50" y1="115.0" x2="698" y2="115.0" stroke="#e7edf6"/><line x1="50" y1="162.5" x2="698" y2="162.5" stroke="#e7edf6"/><line x1="50" y1="210.0" x2="698" y2="210.0" stroke="#e7edf6"/>
+      <text x="8" y="24.0" class="axis-label">0.558</text><text x="8" y="71.5" class="axis-label">0.467</text><text x="8" y="119.0" class="axis-label">0.376</text><text x="8" y="166.5" class="axis-label">0.286</text><text x="8" y="214.0" class="axis-label">0.195</text>
+      <text x="50.0" y="236" class="axis-label" text-anchor="middle">0</text><text x="78.2" y="236" class="axis-label" text-anchor="middle">1</text><text x="106.3" y="236" class="axis-label" text-anchor="middle">2</text><text x="134.5" y="236" class="axis-label" text-anchor="middle">3</text><text x="162.7" y="236" class="axis-label" text-anchor="middle">4</text><text x="190.9" y="236" class="axis-label" text-anchor="middle">5</text><text x="219.0" y="236" class="axis-label" text-anchor="middle">6</text><text x="247.2" y="236" class="axis-label" text-anchor="middle">7</text><text x="275.4" y="236" class="axis-label" text-anchor="middle">8</text><text x="303.6" y="236" class="axis-label" text-anchor="middle">9</text><text x="331.7" y="236" class="axis-label" text-anchor="middle">10</text><text x="359.9" y="236" class="axis-label" text-anchor="middle">11</text><text x="388.1" y="236" class="axis-label" text-anchor="middle">12</text><text x="416.3" y="236" class="axis-label" text-anchor="middle">13</text><text x="444.4" y="236" class="axis-label" text-anchor="middle">14</text><text x="472.6" y="236" class="axis-label" text-anchor="middle">15</text><text x="500.8" y="236" class="axis-label" text-anchor="middle">16</text><text x="529.0" y="236" class="axis-label" text-anchor="middle">17</text><text x="557.1" y="236" class="axis-label" text-anchor="middle">18</text><text x="585.3" y="236" class="axis-label" text-anchor="middle">19</text><text x="613.5" y="236" class="axis-label" text-anchor="middle">20</text><text x="641.7" y="236" class="axis-label" text-anchor="middle">21</text><text x="669.8" y="236" class="axis-label" text-anchor="middle">22</text><text x="698.0" y="236" class="axis-label" text-anchor="middle">23</text>
+      <polyline points="50.0,45.4 78.2,45.6 106.3,47.6 134.5,51.2 162.7,50.5 190.9,51.9 219.0,54.1 247.2,51.6 275.4,58.2 303.6,46.7 331.7,51.1 359.9,53.5 388.1,47.2 416.3,49.4 444.4,49.9 472.6,48.2 500.8,50.0 529.0,43.0 557.1,49.6 585.3,53.7 613.5,43.3 641.7,51.3 669.8,50.2 698.0,50.3" fill="none" stroke="#2f6df6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><polyline points="50.0,181.5 78.2,182.9 106.3,182.9 134.5,179.6 162.7,180.8 190.9,187.0 219.0,184.2 247.2,184.3 275.4,182.5 303.6,179.9 331.7,180.3 359.9,185.0 388.1,181.9 416.3,178.9 444.4,186.6 472.6,181.3 500.8,185.1 529.0,176.8 557.1,184.8 585.3,181.7 613.5,174.0 641.7,179.7 669.8,182.2 698.0,184.3" fill="none" stroke="#c47f00" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    </article>
+      <article class="panel"><div class="panel-title"><h2>实验组汇总</h2><span class="tag">simulated</span></div><table><thead><tr><th>组别</th><th>用户日</th><th>投稿率</th><th>高质投稿率</th></tr></thead><tbody><tr><td><b>control</b></td><td>4,040</td><td>8.74%</td><td>5.85%</td></tr><tr><td><b>treatment</b></td><td>3,960</td><td>12.88%</td><td>8.95%</td></tr></tbody></table><div class="callout">Treatment 投稿率提升 +4.14pp</div></article>
+    </section>
+    <section class="panel">
+      <div class="panel-title"><h2>类目对比矩阵</h2><span class="tag">16 Categories</span></div>
+      <table><thead><tr><th>类目</th><th>曝光</th><th>用户</th><th>视频</th><th>曝光占比</th><th>点赞率</th><th>vs 均值</th><th>转发率</th><th>排名</th></tr></thead><tbody>
+      <tr><td><b>food</b></td><td>7,978</td><td>1,000</td><td>7,944</td><td>6.4%</td><td>49.46%</td><td class="neg">-0.63pp</td><td>24.37%</td><td>15</td></tr><tr><td><b>news</b></td><td>7,952</td><td>1,000</td><td>7,922</td><td>6.3%</td><td>49.53%</td><td class="neg">-0.56pp</td><td>24.37%</td><td>14</td></tr><tr><td><b>tourism</b></td><td>7,907</td><td>1,000</td><td>7,875</td><td>6.3%</td><td>49.69%</td><td class="neg">-0.40pp</td><td>24.46%</td><td>13</td></tr><tr><td><b>daily life</b></td><td>7,899</td><td>1,000</td><td>7,869</td><td>6.3%</td><td>50.70%</td><td class="pos">+0.61pp</td><td>25.17%</td><td>3</td></tr><tr><td><b>fashion</b></td><td>7,883</td><td>999</td><td>7,844</td><td>6.3%</td><td>49.82%</td><td class="neg">-0.27pp</td><td>24.76%</td><td>11</td></tr><tr><td><b>movies</b></td><td>7,880</td><td>1,000</td><td>7,843</td><td>6.3%</td><td>50.47%</td><td class="pos">+0.38pp</td><td>25.29%</td><td>4</td></tr><tr><td><b>sports</b></td><td>7,874</td><td>1,000</td><td>7,830</td><td>6.3%</td><td>50.19%</td><td class="pos">+0.10pp</td><td>25.08%</td><td>6</td></tr><tr><td><b>technology</b></td><td>7,854</td><td>1,000</td><td>7,812</td><td>6.3%</td><td>50.15%</td><td class="pos">+0.06pp</td><td>25.17%</td><td>7</td></tr><tr><td><b>finance</b></td><td>7,841</td><td>999</td><td>7,797</td><td>6.2%</td><td>50.31%</td><td class="pos">+0.22pp</td><td>25.05%</td><td>5</td></tr><tr><td><b>pets</b></td><td>7,832</td><td>1,000</td><td>7,792</td><td>6.2%</td><td>50.00%</td><td class="neg">-0.09pp</td><td>25.23%</td><td>9</td></tr><tr><td><b>health</b></td><td>7,819</td><td>999</td><td>7,789</td><td>6.2%</td><td>50.86%</td><td class="pos">+0.77pp</td><td>24.66%</td><td>2</td></tr><tr><td><b>education</b></td><td>7,815</td><td>1,000</td><td>7,775</td><td>6.2%</td><td>48.97%</td><td class="neg">-1.12pp</td><td>24.58%</td><td>16</td></tr><tr><td><b>musics</b></td><td>7,813</td><td>1,000</td><td>7,780</td><td>6.2%</td><td>51.53%</td><td class="pos">+1.44pp</td><td>25.91%</td><td>1</td></tr><tr><td><b>amusement</b></td><td>7,735</td><td>1,000</td><td>7,701</td><td>6.2%</td><td>50.15%</td><td class="pos">+0.06pp</td><td>24.52%</td><td>8</td></tr><tr><td><b>games</b></td><td>7,730</td><td>999</td><td>7,688</td><td>6.2%</td><td>49.83%</td><td class="neg">-0.26pp</td><td>24.59%</td><td>10</td></tr><tr><td><b>cosmetics</b></td><td>7,727</td><td>1,000</td><td>7,694</td><td>6.2%</td><td>49.79%</td><td class="neg">-0.30pp</td><td>24.69%</td><td>12</td></tr>
+      </tbody></table>
+      <div class="callout">边界说明：现有真实数据支持行为诊断，实验表为模拟数据，用于展示实验设计和 SQL 评估能力。</div>
+    </section>
+    <section class="grid-2" id="experiment" style="margin-top:16px">
+      <article class="panel"><div class="panel-title"><h2>用户活跃分层</h2><span class="tag">mart_user_segment_metrics</span></div><table><thead><tr><th>分层</th><th>用户</th><th>曝光</th><th>点赞率</th><th>转发率</th><th>点赞后转发</th></tr></thead><tbody><tr><td><b>low</b></td><td>250</td><td>27,943</td><td>50.05%</td><td>24.50%</td><td>48.94%</td></tr><tr><td><b>mid_low</b></td><td>250</td><td>30,457</td><td>50.14%</td><td>24.81%</td><td>49.48%</td></tr><tr><td><b>mid_high</b></td><td>250</td><td>32,190</td><td>49.89%</td><td>25.06%</td><td>50.24%</td></tr><tr><td><b>high</b></td><td>250</td><td>34,949</td><td>50.26%</td><td>25.04%</td><td>49.82%</td></tr></tbody></table></article>
+      <article class="panel"><div class="panel-title"><h2>A/B 实验分层评估</h2><span class="tag">exp_ugc_publish_abtest</span></div><table><thead><tr><th>组别</th><th>分层</th><th>用户日</th><th>投稿率</th><th>高质投稿率</th></tr></thead><tbody><tr><td><b>control</b></td><td>high</td><td>1,000</td><td>11.30%</td><td>7.90%</td></tr><tr><td><b>control</b></td><td>low</td><td>928</td><td>8.08%</td><td>5.39%</td></tr><tr><td><b>control</b></td><td>mid_high</td><td>1,096</td><td>8.58%</td><td>5.20%</td></tr><tr><td><b>control</b></td><td>mid_low</td><td>1,016</td><td>6.99%</td><td>4.92%</td></tr><tr><td><b>treatment</b></td><td>high</td><td>1,000</td><td>14.20%</td><td>9.70%</td></tr><tr><td><b>treatment</b></td><td>low</td><td>1,072</td><td>12.13%</td><td>8.49%</td></tr><tr><td><b>treatment</b></td><td>mid_high</td><td>904</td><td>12.94%</td><td>9.18%</td></tr><tr><td><b>treatment</b></td><td>mid_low</td><td>984</td><td>12.30%</td><td>8.43%</td></tr></tbody></table></article>
+    </section>
+  </main>
+</div>
+</body>
+</html>
